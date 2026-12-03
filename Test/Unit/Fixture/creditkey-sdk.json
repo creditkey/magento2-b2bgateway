@@ -1,0 +1,10 @@
+{
+  "package": "@credit-key/creditkey-js",
+  "version": "1.3.1",
+  "tarballIntegrity": "sha512-dVw2qePzbXw+qOO7AgYHh3CzvH3sMqsBA1d+yqYw2aVfUduNUtsek1FUw95l+EX0/4qeHuPZUiRCj5RlkCX3NA==",
+  "artifact": "package/umd/creditkey-js.min.js",
+  "path": "view/base/web/js/lib/creditkey-js.min.js",
+  "bytes": 21691,
+  "sha256": "sha256-K4T+FgDIVfmb8v5Z3nZ4h7na8bZc5Bhg9T4FhavKR0w=",
+  "sha384": "sha384-VAD3DuStlQi+IFBfJgWLKOIB7y2hhhFzIdXv7EOfB8oyy0Zof4WL0TDXWDNoPD45"
+}
