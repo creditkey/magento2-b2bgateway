@@ -46,3 +46,13 @@ test('no unversioned or remote SDK reference remains in module source', () => {
         assert.doesNotMatch(text, /@latest|creditkey-js@|unpkg\.com\/@credit-key/, file);
     }
 });
+
+test('unpkg script allowance stays for the Hyva companion module and is documented', () => {
+    const csp = fs.readFileSync(path.join(root, 'etc/csp_whitelist.xml'), 'utf8');
+    assert.match(csp, /<value id="unpkg-cdn" type="host">unpkg\.com<\/value>/);
+    assert.match(csp, /<!--[^>]*Hyv[aä][^>]*-->/);
+    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+    assert.ok(readme.includes(`${lock.package}@${lock.version}`));
+    assert.ok(readme.includes(lock.sha256));
+    assert.ok(readme.includes(lock.sha384));
+});
