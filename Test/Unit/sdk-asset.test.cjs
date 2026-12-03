@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '../..');
 const lock = JSON.parse(fs.readFileSync(path.join(__dirname, 'Fixture/creditkey-sdk.json'), 'utf8'));
@@ -19,4 +20,29 @@ test('vendored SDK bytes match the recorded npm artifact', () => {
     assert.equal(digest('sha384', bytes), lock.sha384);
     assert.ok(bytes.toString('utf8').startsWith(
         `/*!\n * ${lock.package} v${lock.version} - https://www.creditkey.com\n * MIT Licensed\n */`));
+});
+
+function sourceFiles(dir) {
+    return fs.readdirSync(path.join(root, dir), {withFileTypes: true}).flatMap(entry => {
+        const relativePath = path.join(dir, entry.name);
+        return entry.isDirectory() ? sourceFiles(relativePath) : [relativePath];
+    });
+}
+
+test('one base RequireJS mapping serves both areas from the local asset', () => {
+    const sandbox = {};
+    const config = fs.readFileSync(path.join(root, 'view/base/requirejs-config.js'), 'utf8');
+    vm.runInNewContext(config, sandbox);
+    assert.equal(sandbox.config.map['*'].creditkeysdk, 'CreditKey_B2BGateway/js/lib/creditkey-js.min');
+    for (const area of ['frontend', 'adminhtml']) {
+        assert.equal(fs.existsSync(path.join(root, 'view', area, 'requirejs-config.js')), false);
+    }
+});
+
+test('no unversioned or remote SDK reference remains in module source', () => {
+    for (const file of [...sourceFiles('view'), ...sourceFiles('etc')]) {
+        if (file === lock.path) continue;
+        const text = fs.readFileSync(path.join(root, file), 'utf8');
+        assert.doesNotMatch(text, /@latest|creditkey-js@|unpkg\.com\/@credit-key/, file);
+    }
 });
