@@ -82,6 +82,32 @@ To update the SDK:
 
 The renderer and SDK asset Node tests verify local delivery configuration and pinned source bytes. They do not verify Magento deployment or browser-enforced integrity.
 
+Verified December 3, 2026 on disposable Magento Open Source installations. Each deployment used production mode. A successful static deployment is not evidence that the browser loaded a generated bundle or merged script.
+
+| Magento | PHP | JavaScript configuration | Static deploy and cache clean/flush | Storefront checkout in Chromium |
+| --- | --- | --- | --- | --- |
+| 2.4.9 | 8.5.6 | Default | Passed | Passed: local SDK loaded with the expected SHA-256 integrity value; a modified file was blocked, and the restored file loaded after cache clean/flush. |
+| 2.4.9 | 8.5.6 | Minify | Passed | Passed after cache clean/flush: local `.min.js` loaded with the expected integrity value and no unpkg request. |
+| 2.4.9 | 8.5.6 | Bundle | Passed | Inconclusive: the browser fixture did not reach checkout; bundle integrity was not verified. |
+| 2.4.9 | 8.5.6 | Merge | Passed | Inconclusive: the harness timed out waiting for the standalone SRI loader; integrity was not verified. |
+| 2.4.8-p5 | 8.4.6 | Default | Passed | Not tested — deployment checks only. |
+| 2.4.8-p5 | 8.4.6 | Minify | Passed | Not tested — deployment checks only. |
+| 2.4.8-p5 | 8.4.6 | Bundle | Passed | Not tested — deployment checks only. |
+| 2.4.8-p5 | 8.4.6 | Merge | Passed | Not tested — deployment checks only. |
+| 2.4.7-p10 | 8.3.4 | Default | Passed | Not tested — deployment checks only. |
+| 2.4.7-p10 | 8.3.4 | Minify | Passed | Not tested — deployment checks only. |
+| 2.4.7-p10 | 8.3.4 | Bundle | Passed | Not tested — deployment checks only. |
+| 2.4.7-p10 | 8.3.4 | Merge | Passed | Not tested — deployment checks only. |
+
+On 2.4.9 the default deployment generated matching SDK hash entries for storefront Luma and Blank and admin Backend in `en_US` and `fr_FR`. A scoped Luma `fr_FR` redeploy regenerated the two French storefront theme hash files (including Blank, Luma's parent); the other four scope hash files were byte-identical. Chromium loaded the unaffected Luma `en_US` SDK after that redeploy. The checkout check explicitly required the SDK alias on a guest checkout with a synthetic cart; it did not open a Credit Key payment flow.
+
+PHPUnit passed 24 tests (43 assertions) on 2.4.9 with PHPUnit 12.5.45 and on 2.4.8-p5 with PHPUnit 10.5.67. The bundled PHPUnit 9.6.39 on 2.4.7-p10 exits with a duplicate `CreditKey\Checkout` declaration in `Test/Unit/Fixture/Checkout.php` on both the base revision and the SDK branch.
+
+Remaining pre-release checks:
+
+- PDP, cart, admin order creation, and admin marketing preview SDK loading/rendering: not tested. The synthetic PDP and cart were used only to set up checkout.
+- Credit Key modal and redirect opening, guest and signed-in payment flows, success/cancel/failure, authorization, eligibility and disabled-setting checks, payload verification, and capture/refund/void for both methods: not tested — requires a Credit Key nonproduction test merchant.
+
 ## Customization
 
 To move the location of the marketing display on the product details page you will need to modify the file `catalog_product_view.xml` from your active theme. This will most likely be located at `{magento_root}/app/design/frontend/{YourCompany}/{theme-name}/Magento_Catalog/layout/catalog_product_view.xml`. 
